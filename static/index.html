@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- iOS home-screen PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Sine" />
+  <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <title>Sine</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- header: menu | Library/Player | queue -->
+  <header class="topbar">
+    <button class="iconbtn" id="btnMenu" aria-label="Menu"></button>
+    <div class="grow"></div>
+    <div class="seg" id="seg">
+      <button data-mode="library" class="on">Library</button>
+      <button data-mode="player">Player</button>
+    </div>
+    <div class="grow"></div>
+    <button class="iconbtn" id="btnQueue" aria-label="Queue"></button>
+  </header>
+
+  <!-- nav drawer -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer">
+    <div class="searchbox" id="searchBox"><span>Search…</span></div>
+    <nav class="navgroup" id="navGroups"></nav>
+  </aside>
+
+  <!-- library content -->
+  <main class="content" id="content"></main>
+
+  <!-- player pill: the whole bar is a tap target into player mode -->
+  <div class="pillwrap" id="pillwrap">
+    <div class="pill" id="pill">
+      <div id="pillThumb"></div>
+      <div class="info">
+        <div class="t tr" id="pillTitle">Nothing playing</div>
+        <div class="s tr" id="pillSub"></div>
+      </div>
+      <div class="prog">
+        <div class="track" id="pillTrack"><div class="fill" id="pillFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- now playing (player mode) -->
+  <section class="nowplaying" id="nowplaying">
+    <div class="np-head">
+      <button class="iconbtn" id="npClose" aria-label="Close"></button>
+      <button class="iconbtn" id="npQueue" aria-label="Queue"></button>
+    </div>
+    <div id="npArt"></div>
+    <div class="np-meta">
+      <div class="np-title" id="npTitle">Nothing playing</div>
+      <div class="np-artist" id="npArtist"></div>
+      <div class="np-album" id="npAlbum"></div>
+    </div>
+    <div class="np-controls">
+      <button class="ctl" id="npPrev" aria-label="Previous"></button>
+      <button class="np-play" id="npPlay" aria-label="Play/Pause"></button>
+      <button class="ctl" id="npNext" aria-label="Next"></button>
+    </div>
+    <div class="np-prog">
+      <span class="time" id="npPos">0:00</span>
+      <div class="track" id="npTrack"><div class="fill" id="npFill"></div></div>
+      <span class="time" id="npDur">0:00</span>
+    </div>
+    <div class="np-prog" style="max-width:280px">
+      <span id="npVolIcon"></span>
+      <input id="npVol" type="range" min="0" max="100" value="0" style="flex:1" />
+    </div>
+  </section>
+
+  <!-- queue sheet -->
+  <section class="queue" id="queue">
+    <div class="queue-head">
+      <span class="t">QUEUE</span>
+      <button class="iconbtn" id="qClose" aria-label="Close"></button>
+    </div>
+    <div class="queue-list" id="queueList"></div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

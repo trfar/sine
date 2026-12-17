@@ -1,0 +1,12 @@
+target
+.git
+.github
+.gitignore
+.dockerignore
+Dockerfile
+compose.yaml
+docker-compose.yml
+.env
+.env.example
+*.md
+scripts

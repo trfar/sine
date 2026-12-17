@@ -1,0 +1,272 @@
+/* Sine — monochrome dark UI: black grounds + white accent, cinder for
+   destructive. Touch-adapted. */
+:root {
+  /* surfaces, darkest→lightest (Dark / Hard depth) */
+  --bg-deep: #000000;
+  --bg0: #000000;
+  --bg1: #121212;
+  --bg2: #1a1a1a;
+  --bg3: #242424;
+  --bg4: #2e2e2e;
+  --bg5: #3a3a3a;
+  /* ink */
+  --fg: #ffffff;
+  --fg-dim: #b3b3b3;
+  --comment: #6e6e6e;
+  --gutter: #3d3d3d;
+  /* pigment */
+  --ember: #ffffff;
+  --cinder: #d1766e;
+  --sap: #99af6b;
+  --frost: #4e89a2;
+  /* spacing scale */
+  --s1: 4.8px; --s2: 9.6px; --s3: 14.4px; --s4: 19.2px; --s5: 24px; --s6: 28.8px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; overscroll-behavior: none; }
+body {
+  background: var(--bg-deep);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+img { display: block; }
+.tr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+svg.ic { flex: 0 0 auto; }
+
+/* ------------------------------------------------------------------ header */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  /* taller than iOS needs so the status-bar fade/gradient can never touch
+     the buttons — content row sits 14px below the safe-area inset */
+  height: calc(62px + env(safe-area-inset-top));
+  display: flex; align-items: center;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--s3) 0; gap: var(--s1);
+  background: var(--bg0);
+}
+.topbar .grow { flex: 1; }
+.iconbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px; border-radius: 6px; color: var(--fg-dim);
+}
+.iconbtn:active { background: var(--bg2); }
+.seg {
+  display: flex; gap: 3px; padding: 3px; border-radius: 9999px; background: var(--bg1);
+}
+.seg button {
+  padding: 3px 14px; border-radius: 9999px; font-size: 15px; color: var(--fg-dim);
+}
+.seg button.on { background: var(--bg3); color: var(--fg); }
+
+/* ------------------------------------------------------------------ drawer */
+.scrim {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40;
+  opacity: 0; pointer-events: none; transition: opacity .18s;
+}
+.scrim.show { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; width: 240px; z-index: 41;
+  background: var(--bg0); padding: var(--s2); display: flex; flex-direction: column; gap: var(--s2);
+  transform: translateX(-100%); transition: transform .2s ease;
+}
+.drawer.show { transform: translateX(0); }
+.searchbox {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: var(--s2) 6px; border-radius: 6px; background: var(--bg1);
+  color: var(--fg-dim); font-size: 13px;
+}
+.navgroup { display: flex; flex-direction: column; gap: var(--s1); }
+.navitem {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: 6px var(--s2); border-radius: 6px; font-size: 14px;
+  color: var(--fg-dim); background: var(--bg0); text-align: left; width: 100%;
+}
+.navitem.on { background: var(--bg2); color: var(--fg); }
+.navlabel { font-size: 11px; color: var(--fg-dim); margin-top: var(--s2); }
+
+/* ------------------------------------------------------------------ content */
+/* Parallax: in player mode the library eases left as the player covers it,
+   and slides back when the player exits. */
+.content { padding: 0 0 120px; transition: transform .25s ease; }
+body.player-mode .content { transform: translateX(-16%); }
+/* back-navigation: detail slides out right, parent list slides in from left */
+@keyframes nav-out-right { from { transform: translateX(0); opacity: 1; } to { transform: translateX(30%); opacity: 0; } }
+@keyframes nav-in-left { from { transform: translateX(-30%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.content.nav-out { animation: nav-out-right .18s ease forwards; }
+.content.nav-in { animation: nav-in-left .22s ease; }
+.pagehead { padding: var(--s4) var(--s4) var(--s2); }
+.pagehead h1 { margin: 0; font-size: 26px; font-weight: 700; }
+.pagehead .sub { color: var(--fg-dim); font-size: 13px; margin-top: 2px; }
+.rule { width: 48px; height: 3px; border-radius: 1.5px; background: var(--fg); margin: var(--s2) 0 0; }
+
+.grid {
+  display: grid; gap: var(--s4);
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  padding: var(--s3) var(--s4);
+}
+/* min-width:0 is REQUIRED: grid tracks are minmax(96px, 1fr) whose auto-min is
+   the item's min-content — a nowrap title would inflate its column (uneven
+   covers) and overflow the viewport (horizontal page pan). */
+.card { cursor: pointer; min-width: 0; }
+.card .art {
+  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--bg2);
+}
+.card .ph {
+  width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--bg2);
+  display: flex; align-items: center; justify-content: center; color: var(--fg-dim); font-size: 28px;
+}
+.card .t { font-size: 14px; font-weight: 500; margin-top: var(--s2); line-height: 1.3; }
+.card .s { font-size: 12px; color: var(--fg-dim); margin-top: 2px; line-height: 1.3; }
+.card .y { font-size: 11px; color: var(--comment); margin-top: 2px; }
+
+.argrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s6); }
+.arcard .art { border-radius: 9999px; }
+.arcard .ph { border-radius: 9999px; }
+
+.rows { padding: 0 var(--s2); }
+.row {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s2); border-radius: 7px; min-height: 52px; cursor: pointer;
+}
+.row:active { background: var(--bg2); }
+.row .n { width: 22px; text-align: right; color: var(--fg-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.row .thumb { width: 40px; height: 40px; border-radius: 6px; background: var(--bg2); object-fit: cover; }
+.row .meta { flex: 1; min-width: 0; }
+.row .t { font-size: 15px; font-weight: 500; }
+.row .s { font-size: 12px; color: var(--fg-dim); margin-top: 2px; }
+.row .d { font-size: 12px; color: var(--comment); font-variant-numeric: tabular-nums; }
+.row.cur .t { color: var(--ember); }
+
+.empty, .loading { padding: 48px var(--s4); text-align: center; color: var(--fg-dim); font-size: 14px; }
+
+/* ------------------------------------------------------------- album detail */
+/* Hero header for the album page (showAlbum in app.js): cover + title,
+   track count, Play pill. The art div relies on these rules for its size —
+   a background-image alone has no intrinsic dimensions — and the two-class
+   selector overrides the 40px icon-circle geometry of .playbtn for the
+   text-bearing Play pill. */
+.detailnav { padding: var(--s2) var(--s2) 0; }
+.album-hero {
+  display: flex; align-items: flex-end; gap: var(--s4);
+  padding: var(--s3) var(--s4) var(--s5);
+}
+.hero-art {
+  flex: 0 0 auto; width: clamp(156px, 30vw, 224px); aspect-ratio: 1;
+  border-radius: 10px; background-color: var(--bg2);
+}
+.hero-meta {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  align-items: flex-start; gap: var(--s2);
+}
+.hero-title { font-size: 21px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.hero-sub { color: var(--fg-dim); font-size: 13px; }
+.playbtn.hero-play {
+  width: auto; height: auto; margin-top: var(--s1);
+  padding: 10px 22px; gap: 8px; font-size: 14px; font-weight: 600;
+}
+
+/* ------------------------------------------------------------- player pill */
+/* Spotify-style: a solid bar flush with the bottom edge — no floating gap,
+   nothing visible behind it. Safe-area inset handled via padding-bottom. */
+.pillwrap {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; justify-content: center;
+  background: var(--bg1);
+  border-top: 1px solid var(--bg3);
+  padding-bottom: var(--safe-bottom);
+  cursor: pointer;
+  transition: opacity .25s ease, transform .25s ease;
+}
+/* press feedback — the whole bar is one tap target into player mode */
+.pillwrap:active { opacity: .8; }
+/* in player mode the pill sinks away as the player slides in */
+body.player-mode .pillwrap { opacity: 0; transform: translateY(24px); pointer-events: none; }
+.pill {
+  width: 100%; max-width: 560px;
+  padding: var(--s2) var(--s3);
+  display: flex; align-items: center; gap: var(--s3);
+}
+.pill .thumb { width: 44px; height: 44px; border-radius: 6px; background: var(--bg3); object-fit: cover; }
+.pill .ph { width: 44px; height: 44px; border-radius: 6px; background: var(--bg3); display:flex; align-items:center; justify-content:center; color: var(--fg-dim); }
+.pill .info { flex: 1; min-width: 0; }
+.pill .t { font-size: 14px; font-weight: 500; }
+.pill .s { font-size: 12px; color: var(--fg-dim); margin-top: 2px; }
+.pill .prog { flex: 0 0 70px; min-width: 56px; }
+.pill .track { position: relative; height: 4px; border-radius: 2px; background: var(--bg3); }
+.pill .fill { height: 100%; border-radius: 2px; background: var(--fg); width: 0%; }
+.playbtn {
+  width: 40px; height: 40px; border-radius: 9999px; background: var(--fg);
+  display: flex; align-items: center; justify-content: center; color: var(--bg-deep);
+}
+.playbtn:active { background: var(--fg-dim); }
+.ctl { color: var(--fg-dim); display: inline-flex; padding: 6px; }
+.ctl:active { color: var(--fg); }
+
+/* ------------------------------------------------------------ now playing */
+/* Slides in from the right like the queue/drawer. visibility (not display)
+   keeps it out of reach while hidden, with the delay so it stays visible
+   during the slide-out. */
+.nowplaying {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg-deep);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--s5); gap: var(--s5); overflow: auto;
+  transform: translateX(100%); visibility: hidden;
+  transition: transform .25s ease, visibility 0s linear .25s;
+}
+.nowplaying.show { transform: translateX(0); visibility: visible; transition: transform .25s ease; }
+.np-head { position: absolute; top: 0; left: 0; right: 0; height: calc(44px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; padding: env(safe-area-inset-top) var(--s3) 0; }
+.np-art { width: min(78vw, 380px); height: min(78vw, 380px); border-radius: 12px; background: var(--bg2); object-fit: cover; }
+.np-ph { width: min(78vw, 380px); height: min(78vw, 380px); border-radius: 12px; background: var(--bg2); display:flex; align-items:center; justify-content:center; color: var(--fg-dim); font-size: 64px; }
+.np-meta { text-align: center; display: flex; flex-direction: column; gap: var(--s2); }
+.np-title { font-size: 26px; font-weight: 700; }
+.np-artist { font-size: 17px; color: var(--fg-dim); }
+.np-album { font-size: 14px; color: var(--comment); }
+.np-controls { display: flex; align-items: center; gap: var(--s3); }
+.np-play { width: 56px; height: 56px; border-radius: 9999px; background: var(--fg); color: var(--bg-deep); display:flex; align-items:center; justify-content:center; }
+.np-prog { width: 100%; max-width: 420px; display: flex; align-items: center; gap: var(--s3); }
+.np-prog .track { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--bg3); touch-action: none; cursor: pointer; }
+.np-prog .track::after { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }
+.np-prog .fill { height: 100%; border-radius: 3px; background: var(--ember); width: 0%; }
+.np-prog .time { font-size: 12px; color: var(--comment); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------- queue view */
+/* Fullscreen panel sliding in from the RIGHT (opened by the top-bar queue
+   button or a swipe left past the player). Stacks above the player view,
+   which itself covers the library — same pattern as player mode. */
+.queue {
+  position: fixed; inset: 0; z-index: 55;
+  background: var(--bg-deep);
+  display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform .22s ease;
+}
+.queue.show { transform: translateX(0); }
+.queue-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s2);
+}
+.queue-head .t { font-size: 20px; font-weight: 600; color: var(--fg-dim); }
+.queue-list { overflow: auto; padding: 0 var(--s3) calc(var(--s3) + var(--safe-bottom)); }
+.qrow { display: flex; align-items: center; gap: var(--s3); padding: var(--s2); border-radius: 7px; min-height: 56px; cursor: pointer; }
+.qrow.cur { background: var(--bg1); }
+.qrow .thumb { width: 40px; height: 40px; border-radius: 6px; background: var(--bg3); object-fit: cover; }
+.qrow .meta { flex: 1; min-width: 0; }
+.qrow .t { font-size: 14px; font-weight: 500; }
+.qrow.cur .t { color: var(--ember); }
+.qrow .s { font-size: 12px; color: var(--fg-dim); margin-top: 2px; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + var(--safe-bottom));
+  background: var(--bg2); border: 1px solid var(--bg3); color: var(--fg);
+  padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 60; max-width: 90%;
+}
+
+/* ------------------------------------------------------- phone-sized screens */
+/* iPhone-width: 3 cards per row instead of 2 (Spotify-ish density). */
+@media (max-width: 480px) {
+  .grid { grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+  .argrid { gap: var(--s4); }
+}
